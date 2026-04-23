@@ -1,0 +1,9 @@
+sku,product,stock_on_hand,reorder_point,lead_time_days
+DRL-100,Power Drill 100,58,70,25
+GRD-200,Angle Grinder 200,42,35,21
+WCH-300,Socket Wrench Set,95,40,14
+SAW-410,Circular Saw Pro,21,25,28
+BAT-220,Lithium Battery Pack,33,38,18
+CMP-510,Air Compressor Mini,17,20,30
+LGT-600,Portable Work Light,52,18,12
+KIT-710,Mechanic Starter Kit,40,16,20

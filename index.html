@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ChannelCompass</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script defer src="./app.js"></script>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="hero">
+        <div class="hero-copy-block">
+          <p class="eyebrow">B2B2C Sales Analytics Dashboard</p>
+          <h1>ChannelCompass</h1>
+          <p class="hero-copy">
+            See how imported tools move from China into Asian markets and across
+            wholesalers, dealers, retailers, and direct buyers. Upload two CSV
+            files and get a clean operating view of revenue, margin, stock
+            pressure, and likely next-month demand.
+          </p>
+          <div class="hero-chips">
+            <span class="hero-chip">Revenue and margin visibility</span>
+            <span class="hero-chip">Channel and geographic mix</span>
+            <span class="hero-chip">Inventory and demand signals</span>
+          </div>
+        </div>
+        <div class="hero-panel">
+          <div>
+            <p class="hero-panel-title">Operations snapshot</p>
+            <p class="hero-panel-copy">
+              Best for importers and distributors that sell through multiple
+              partners and need one simple planning screen.
+            </p>
+          </div>
+          <div class="hero-stats">
+            <div class="mini-stat">
+              <span class="mini-stat-label">Input</span>
+              <strong>2 CSV files</strong>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-stat-label">Coverage</span>
+              <strong>Channels + cities</strong>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-stat-label">Output</span>
+              <strong>Alerts + actions</strong>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        <section class="panel upload-panel">
+          <div class="section-heading">
+            <div>
+              <p class="section-label">Data Intake</p>
+              <h2>Load your sales and inventory files</h2>
+              <p class="section-subcopy">
+                Start with demo data or swap in your own CSVs.
+              </p>
+            </div>
+            <div class="control-actions">
+              <button id="load-demo-btn" class="ghost-btn" type="button">
+                Load demo data
+              </button>
+              <button id="reset-btn" class="ghost-btn subtle-btn" type="button">
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <div class="upload-grid">
+            <label class="upload-card">
+              <span class="upload-kicker">Required file</span>
+              <span class="upload-title">sales.csv</span>
+              <span class="upload-copy">
+                Include transaction date, SKU, channel, country or city, units
+                sold, selling price, and unit cost.
+              </span>
+              <span class="upload-control">Choose sales file</span>
+              <input id="sales-file" class="upload-input" type="file" accept=".csv" />
+              <span class="upload-hint" id="sales-file-name">No custom file selected</span>
+            </label>
+
+            <label class="upload-card">
+              <span class="upload-kicker">Required file</span>
+              <span class="upload-title">inventory.csv</span>
+              <span class="upload-copy">
+                Include current stock on hand, reorder point, and supplier lead
+                time for each SKU.
+              </span>
+              <span class="upload-control">Choose inventory file</span>
+              <input id="inventory-file" class="upload-input" type="file" accept=".csv" />
+              <span class="upload-hint" id="inventory-file-name">No custom file selected</span>
+            </label>
+          </div>
+
+          <div class="status-row">
+            <div id="status-badge" class="status-badge">Waiting for CSV upload</div>
+            <p class="status-copy">
+              Tip: the app can recognize common header variations such as
+              quantity, price, and stock.
+            </p>
+          </div>
+        </section>
+
+        <section class="summary-strip">
+          <article class="summary-tile">
+            <span class="summary-label">Current dataset</span>
+            <strong id="dataset-source">Demo data</strong>
+          </article>
+          <article class="summary-tile">
+            <span class="summary-label">Sales rows</span>
+            <strong id="sales-row-count">0</strong>
+          </article>
+          <article class="summary-tile">
+            <span class="summary-label">Inventory rows</span>
+            <strong id="inventory-row-count">0</strong>
+          </article>
+          <article class="summary-tile">
+            <span class="summary-label">Last refreshed</span>
+            <strong id="last-updated">Not loaded yet</strong>
+          </article>
+        </section>
+
+        <section class="kpi-grid" id="kpi-grid">
+          <article class="kpi-card">
+            <p>Total Revenue</p>
+            <h3 id="revenue-kpi">$0</h3>
+            <span id="revenue-note">Upload data to begin</span>
+          </article>
+          <article class="kpi-card">
+            <p>Units Sold</p>
+            <h3 id="units-kpi">0</h3>
+            <span id="units-note">Across all channels</span>
+          </article>
+          <article class="kpi-card">
+            <p>Gross Margin</p>
+            <h3 id="margin-kpi">0%</h3>
+            <span id="margin-note">Revenue minus cost</span>
+          </article>
+          <article class="kpi-card alert">
+            <p>Low-Stock SKUs</p>
+            <h3 id="stock-kpi">0</h3>
+            <span id="stock-note">Reorder watchlist</span>
+          </article>
+        </section>
+
+        <section class="chart-grid">
+          <article class="panel chart-card">
+            <div class="section-heading">
+              <div>
+                <p class="section-label">SKU Performance</p>
+                <h2>Top products by revenue</h2>
+                <p class="section-subcopy">
+                  Highest-value SKUs in the current dataset.
+                </p>
+              </div>
+            </div>
+            <canvas id="top-skus-chart"></canvas>
+          </article>
+
+          <article class="panel chart-card">
+            <div class="section-heading">
+              <div>
+                <p class="section-label">Channel Mix</p>
+                <h2>Revenue share by sales channel</h2>
+                <p class="section-subcopy">
+                  Compare partner-led and direct revenue.
+                </p>
+              </div>
+            </div>
+            <canvas id="channel-chart"></canvas>
+          </article>
+
+          <article class="panel chart-card full-width">
+            <div class="section-heading">
+              <div>
+                <p class="section-label">Geographic Demand</p>
+                <h2>Revenue by market and city</h2>
+                <p class="section-subcopy">
+                  Strongest revenue pockets by location.
+                </p>
+              </div>
+            </div>
+            <canvas id="location-chart"></canvas>
+          </article>
+        </section>
+
+        <section class="insight-grid">
+          <article class="panel">
+            <div class="section-heading">
+              <div>
+                <p class="section-label">Replenishment</p>
+                <h2>Low-stock action queue</h2>
+                <p class="section-subcopy">
+                  Products below target or likely to run short.
+                </p>
+              </div>
+            </div>
+            <div id="alerts-list" class="alert-list empty-state">
+              Upload data to see stock alerts.
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="section-heading">
+              <div>
+                <p class="section-label">Forecasting</p>
+                <h2>Next 30-day demand outlook</h2>
+                <p class="section-subcopy">
+                  Weighted forecast from recent monthly sales.
+                </p>
+              </div>
+            </div>
+            <div id="forecast-list" class="forecast-list empty-state">
+              Upload data to generate demand forecasts.
+            </div>
+          </article>
+        </section>
+
+        <section class="panel">
+          <div class="section-heading">
+            <div>
+              <p class="section-label">Inventory Health</p>
+              <h2>Slow-moving products to review</h2>
+              <p class="section-subcopy">
+                Aging stock with weak recent demand.
+              </p>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>SKU</th>
+                  <th>Product</th>
+                  <th>Stock on Hand</th>
+                  <th>Days Since Last Sale</th>
+                  <th>Next-Month Forecast</th>
+                  <th>Suggested Action</th>
+                </tr>
+              </thead>
+              <tbody id="slow-moving-body">
+                <tr>
+                  <td colspan="6" class="table-empty">
+                    Upload data to analyze inventory movement.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
